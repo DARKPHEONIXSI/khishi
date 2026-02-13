@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Valentine</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #ffd1dc; /* Soft Pink Background */
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* --- Navigation Tabs --- */
+        .tabs-container {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.6);
+            padding: 8px;
+            border-radius: 50px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(214, 51, 132, 0.15);
+            z-index: 100;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 25px;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 600;
+            color: #ff8fa3;
+            cursor: pointer;
+            border-radius: 40px;
+            transition: 0.3s;
+            font-size: 1rem;
+        }
+
+        .tab-btn.active {
+            background-color: #ff4757;
+            color: white;
+            box-shadow: 0 4px 10px rgba(255, 71, 87, 0.4);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background-color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* --- Iframe Display Area --- */
+        #content-frame {
+            width: 100%;
+            flex-grow: 1;
+            border: none;
+            /* Allow the inner pages to handle their own layout */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="loadPage('proposal.html', this)">Proposal</button>
+        <button class="tab-btn" onclick="loadPage('love.html', this)">Love Button</button>
+    </div>
+
+    <iframe id="content-frame" src="proposal.html"></iframe>
+
+    <script>
+        function loadPage(pageUrl, btnElement) {
+            // 1. Change the Iframe Source
+            document.getElementById('content-frame').src = pageUrl;
+
+            // 2. Update Active Button Style
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+        }
+    </script>
+</body>
+</html>

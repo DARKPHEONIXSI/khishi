@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Love Button</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: transparent; /* Transparent background */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .counter-display {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ff4757;
+            margin-bottom: 30px;
+            background: white;
+            padding: 10px 25px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        .counter-display.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 3D Heart Button */
+        .heart-btn {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            background: #ff4757;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 0 #c42633, 0 20px 20px rgba(0,0,0,0.2);
+            transition: transform 0.1s, box-shadow 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            outline: none;
+        }
+
+        .heart-btn:active {
+            transform: translateY(10px);
+            box-shadow: 0 0 0 #c42633, 0 0 0 rgba(0,0,0,0.2);
+        }
+
+        .heart-icon-svg {
+            width: 60px;
+            fill: white;
+            transition: transform 0.1s;
+        }
+        
+        .heart-btn:hover .heart-icon-svg {
+            transform: scale(1.1);
+        }
+
+        /* Floating Text */
+        .float-text {
+            position: absolute;
+            color: #ff4757;
+            font-weight: bold;
+            font-size: 1.2rem;
+            pointer-events: none;
+            animation: floatUp 1.5s ease-out forwards;
+            white-space: nowrap;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-100px) scale(1.2); opacity: 0; }
+        }
+
+        /* Canvas for explosions */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="counter-display" id="loveCounter">Loves Sent: 0</div>
+    
+    <button class="heart-btn" onclick="spamLove(event)">
+        <svg class="heart-icon-svg" viewBox="0 0 24 24">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+    </button>
+
+    <canvas id="particle-canvas"></canvas>
+
+    <script>
+        let loveCount = 0;
+
+        function spamLove(e) {
+            loveCount++;
+            const counter = document.getElementById('loveCounter');
+            counter.innerText = `Loves Sent: ${loveCount}`;
+            counter.classList.add('visible');
+
+            // Floating Text
+            const floatText = document.createElement('div');
+            floatText.classList.add('float-text');
+            floatText.innerText = getRandomLoveMsg();
+            const rect = e.target.getBoundingClientRect();
+            floatText.style.left = (rect.left + rect.width / 2) + 'px';
+            floatText.style.top = rect.top + 'px';
+            document.body.appendChild(floatText);
+            setTimeout(() => floatText.remove(), 1500);
+
+            // Particles
+            spawnParticles(rect.left + rect.width/2, rect.top + rect.height/2);
+        }
+
+        function getRandomLoveMsg() {
+            const msgs = ["💖", "I Love u!", "XOXO", "😍", "🥰", "Cutie pie", "Forever!"];
+            return msgs[Math.floor(Math.random() * msgs.length)];
+        }
+
+        // Particle System
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        let particles = [];
+
+        function spawnParticles(x, y) {
+            for(let i=0; i<10; i++) {
+                particles.push({
+                    x: x, y: y,
+                    vx: Math.random() * 10 - 5,
+                    vy: Math.random() * -10 - 2,
+                    grav: 0.5,
+                    color: `hsl(${Math.random() * 40 + 330}, 100%, 60%)`,
+                    size: Math.random() * 10 + 5
+                });
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.grav;
+                p.size *= 0.95;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+                ctx.fill();
+                if(p.size < 0.5) particles.splice(i, 1);
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
